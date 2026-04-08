@@ -34,7 +34,7 @@ def create_reservation(db: Session, user_id: int, request: ReservationCreate):
     4. 예약 생성
     """
     # 1. 방이 존재하는지
-    room = room_repo.get_room_by_id(db, request.room_id)
+    room = room_repo.get_room_by_id(db, request.study_room_id)
     if not room:
         raise ValueError("스터디룸을 찾을 수 없습니다")
 
@@ -44,7 +44,7 @@ def create_reservation(db: Session, user_id: int, request: ReservationCreate):
 
     # 3. 같은 방에 겹치는 예약이 있는지
     overlap = reservation_repo.get_overlapping_reservation(
-        db, request.room_id, request.start_time, request.end_time
+        db, request.study_room_id, request.start_time, request.end_time
     )
     if overlap:
         raise ValueError("해당 시간에 이미 예약이 있습니다")
@@ -52,7 +52,7 @@ def create_reservation(db: Session, user_id: int, request: ReservationCreate):
     # 4. 예약 생성
     new_reservation = Reservation(
         user_id=user_id,
-        room_id=request.room_id,
+        study_room_id=request.study_room_id,
         start_time=request.start_time,
         end_time=request.end_time,
     )

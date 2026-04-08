@@ -3,7 +3,6 @@ Post Service — 게시글 비즈니스 로직
 
 규칙:
 - 게시글 수정/삭제는 작성자 본인만 가능
-- 게시글 조회 시 조회수 +1
 """
 
 from sqlalchemy.orm import Session
@@ -20,17 +19,11 @@ def get_posts(db: Session):
 
 def get_post(db: Session, post_id: int):
     """
-    게시글 상세 조회 + 조회수 증가
-
-    조회할 때마다 view_count를 1 올린다.
+    게시글 상세 조회
     """
     post = post_repo.get_post_by_id(db, post_id)
     if not post:
         raise ValueError("게시글을 찾을 수 없습니다")
-
-    # 조회수 +1
-    post.view_count += 1
-    post_repo.update_post(db, post)
     return post
 
 

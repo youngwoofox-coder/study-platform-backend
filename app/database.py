@@ -14,6 +14,7 @@ SQLAlchemy는 PostgreSQL에 직접 연결할 수 있다.
 import os
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import sessionmaker, declarative_base
 
 # ──────────────────────────────────────────────
@@ -53,7 +54,12 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 # - class User(Base): 이렇게 쓰면 SQLAlchemy가
 #   "아, 이 클래스는 DB 테이블이구나"를 인식한다
 # ──────────────────────────────────────────────
-engine = create_engine(DATABASE_URL)
+_url = make_url(DATABASE_URL)
+# Supabase pooler URL에 포함되는 `pgbouncer=true`는 psycopg2 DSN 옵션이 아니라서 에러가 난다.
+# SQLAlchemy URL query에서 제거하고 엔진을 만든다.
+_query = dict(_url.query)
+_query.pop("pgbouncer", None)
+engine = create_engine(_url.set(query=_query))
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 

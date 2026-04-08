@@ -8,13 +8,18 @@ from sqlalchemy import and_
 from app.models.reservation import Reservation
 
 
-def get_reservations_by_room(db: Session, room_id: int):
+def get_reservations_by_room(db: Session, study_room_id: int):
     """
     특정 스터디룸의 예약 목록
 
     SQL: SELECT * FROM reservations WHERE room_id = ? ORDER BY start_time;
     """
-    return db.query(Reservation).filter(Reservation.room_id == room_id).order_by(Reservation.start_time.asc()).all()
+    return (
+        db.query(Reservation)
+        .filter(Reservation.study_room_id == study_room_id)
+        .order_by(Reservation.start_time.asc())
+        .all()
+    )
 
 
 def get_reservations_by_user(db: Session, user_id: int):
@@ -26,7 +31,9 @@ def get_reservations_by_user(db: Session, user_id: int):
     return db.query(Reservation).filter(Reservation.user_id == user_id).order_by(Reservation.start_time.asc()).all()
 
 
-def get_overlapping_reservation(db: Session, room_id: int, start_time: datetime, end_time: datetime):
+def get_overlapping_reservation(
+    db: Session, study_room_id: int, start_time: datetime, end_time: datetime
+):
     """
     시간 겹침 체크 — 같은 방에 겹치는 예약이 있는지 조회
 
@@ -42,7 +49,7 @@ def get_overlapping_reservation(db: Session, room_id: int, start_time: datetime,
     """
     return db.query(Reservation).filter(
         and_(
-            Reservation.room_id == room_id,
+            Reservation.study_room_id == study_room_id,
             Reservation.start_time < end_time,
             Reservation.end_time > start_time,
         )

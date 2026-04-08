@@ -2,7 +2,7 @@
 Post 스키마 — 게시글 요청/응답 형태
 """
 
-from datetime import datetime
+from datetime import time
 from pydantic import BaseModel
 
 
@@ -29,6 +29,4 @@ class PostResponse(BaseModel):
     user_id: int
     title: str
     content: str
-    view_count: int
-    created_at: datetime
-    updated_at: datetime
+    created_at: time | None = None
